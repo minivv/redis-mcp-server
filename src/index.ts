@@ -1474,6 +1474,7 @@ body {
 /* --- 连接列表 / 表单微调 --- */
 .conn-list { display: flex; flex-direction: column; gap: 10px; }
 .conn-item.active .conn-title { color: var(--accent); }
+.conn-item.editing { border-color: rgba(234,179,8,0.55); box-shadow: 0 0 0 1px rgba(234,179,8,0.25); }
 .conn-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .conn-actions { flex-shrink: 0; flex-wrap: nowrap; }
 .conn-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -1712,7 +1713,7 @@ function renderConnections() {
     actions += '<button class="btn btn-sm btn-secondary" data-act="edit" data-name="' + esc(c.name) + '">' + t('edit') + '</button>';
     actions += '<button class="btn btn-sm btn-secondary" data-act="test" data-name="' + esc(c.name) + '">' + t('test') + '</button>';
     actions += '<button class="btn btn-sm btn-danger" data-act="delete" data-name="' + esc(c.name) + '">' + t('del') + '</button>';
-    return '<div class="conn-item' + (isActive ? ' active' : '') + '">' +
+    return '<div class="conn-item' + (isActive ? ' active' : '') + (state.editing === c.name ? ' editing' : '') + '">' +
       '<div class="conn-info"><div class="conn-title"><span class="conn-name">' + esc(c.name) +
       '</span><span class="env-badge ' + c.env + '">' + envLabel + '</span></div>' +
       '<div class="conn-meta">' + esc(c.host) + ':' + c.port + ' / db ' + (c.db || 0) + (c.tls ? ' / TLS' : '') + '</div></div>' +
@@ -1740,6 +1741,7 @@ function fillForm(conn) {
   form.elements.db.value = conn ? conn.db || 0 : 0;
   form.elements.tls.checked = conn ? Boolean(conn.tls) : false;
   form.elements.env.value = conn ? conn.env : 'test';
+  renderConnections();
 }
 
 function resetForm() { fillForm(null); }
