@@ -1,7 +1,7 @@
 {
   "name": "redis-mcp-server",
-  "version": "1.0.0",
-  "description": "MCP Server for Redis - Connect to any Redis instance and execute queries",
+  "version": "2.0.0",
+  "description": "MCP Server for Redis - three focused tools with environment-aware permissions",
   "type": "module",
   "main": "build/index.js",
   "bin": {
