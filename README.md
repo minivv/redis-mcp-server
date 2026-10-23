@@ -20,7 +20,7 @@ The parts that do not belong in a chat — connection management, permission tem
 
 - **Three focused tools** — `redis_query`, `redis_execute`, `redis_context`. Reads, gated writes, and context switching. Nothing else is exposed.
 - **Environment tags** — every connection is `test` or `prod`; production ships read-only by default.
-- **Command classification, not string matching** — each command is parsed into an argv and sorted into read / write / delete / admin / dangerous before it is sent.
+- **Command classification** — every command is parsed into an argv and sorted into read / write / delete / admin / dangerous, and that category decides how it is handled before anything reaches Redis.
 - **Self-describing responses** — every result says which connection and environment produced it, and how much was truncated.
 - **Bounded output** — results are capped at 200 items by default, `limit` goes up to 2000, so a wide `SCAN` or `LRANGE` cannot blow up a context window.
 - **Always-denied commands** — `KEYS`, subscriptions, transaction blocks, and `MONITOR` are refused with a reason and an alternative.
@@ -191,7 +191,7 @@ These are refused regardless of template, because they are unsafe in a one-comma
 | `~/.redis-mcp/permissions.json` | The two permission templates. Created on first run. |
 | `~/.redis-mcp/.key` | AES-256-GCM key for saved passwords (mode `0600`). |
 
-All three are written atomically — a crash mid-write cannot leave a half-written file that silently resets your configuration.
+All three are written atomically: a temporary file replaces the old one, so an interrupted write leaves the previous configuration intact.
 
 ### Environment Variables
 
@@ -245,7 +245,7 @@ agent 发出的每一条命令都落在某个具体的 Redis 上——它可以�
 
 - **三个聚焦的工具** —— `redis_query`、`redis_execute`、`redis_context`，分别是只读通道、受门控的写入通道、上下文切换。除此之外不暴露任何入口。
 - **环境标识** —— 每个连接都是 `test` 或 `prod`，正式库默认只读。
-- **按命令归类，而不是字符串匹配** —— 命令先被解析成 argv，再判定为 read / write / delete / admin / dangerous，然后才发出。
+- **按命令归类** —— 每条命令先解析成 argv，判定为 read / write / delete / admin / dangerous，再由这个类别决定怎么处理，然后才发往 Redis。
 - **自描述的返回** —— 每次结果都说明是哪个连接、哪个环境、截断了多少。
 - **结果有上限** —— 默认最多 200 项，`limit` 上限 2000，`SCAN`、`LRANGE` 不会撑爆上下文。
 - **始终拒绝的命令** —— `KEYS`、订阅、事务块、`MONITOR` 会被拒绝，并给出原因和替代方案。
@@ -382,7 +382,7 @@ node build/index.js
 | `~/.redis-mcp/permissions.json` | 两套权限模板，首次运行自动创建。 |
 | `~/.redis-mcp/.key` | 保存密码用的 AES-256-GCM 密钥（权限 `0600`）。 |
 
-三者都是原子写入——写到一半崩溃也不会留下半个 JSON 把配置悄悄清空。
+三者都是原子写入——临时文件直接替换旧文件，写到一半中断也不会损坏原有配置。
 
 ### 环境变量
 
